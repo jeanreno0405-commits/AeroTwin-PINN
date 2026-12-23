@@ -1,13 +1,15 @@
+
 import numpy as np
 import pandas as pd
+from pathlib import Path
 
 # Set random seed for reproducibility
 np.random.seed(42)
 
-# Thermal diffusivity (reference value)
+# Thermal diffusivity
 alpha = 0.01
 
-# Initial temperature distribution parameters
+# Initial temperature parameters
 initial_temperature = 100
 amplitude = 400
 sigma_squared = 5
@@ -18,10 +20,10 @@ number_of_sensors = 200
 x = np.random.uniform(-5, 5, number_of_sensors)
 y = np.random.uniform(-5, 5, number_of_sensors)
 
-# Generate sensor measurement times
+# Generate measurement times
 time = np.random.uniform(0, 10, number_of_sensors)
 
-# Calculate temperature using the 2D heat equation solution
+# Calculate temperature using 2D heat equation
 denominator = sigma_squared + 4 * alpha * time
 
 temperature = (
@@ -31,7 +33,7 @@ temperature = (
     * np.exp(-(x**2 + y**2) / denominator)
 )
 
-# Add small measurement noise
+# Add measurement noise
 temperature += np.random.normal(0, 2, number_of_sensors)
 
 # Create dataset
@@ -42,15 +44,31 @@ data = pd.DataFrame({
     "Temperature": temperature
 })
 
-# Save dataset
-data.to_csv(
-    "data/sensor_data.csv",
-    index=False
-)
+# Data validation
+assert not data.isnull().values.any(), "Missing values detected!"
+assert len(data) == number_of_sensors, "Incorrect sensor count!"
+assert (data["Temperature"] > 0).all(), "Invalid temperature detected!"
 
+# Create output directory automatically
+output_dir = Path("data")
+output_dir.mkdir(parents=True, exist_ok=True)
+
+# Save dataset
+output_file = output_dir / "sensor_data.csv"
+data.to_csv(output_file, index=False)
+
+# Display results
 print("AeroTwin Sensor Dataset Created!")
 print("--------------------------------")
 print(data.head())
-print("--------------------------------")
+
+print("\nDataset Statistics:")
+print(data.describe())
+
+print("\nData Validation:")
+print("Missing values:", data.isnull().sum().sum())
 print("Total sensor readings:", len(data))
-print("Dataset saved to data/sensor_data.csv")
+print("Minimum temperature:", round(data["Temperature"].min(), 2))
+print("Maximum temperature:", round(data["Temperature"].max(), 2))
+
+print("\nDataset saved to:", output_file)
