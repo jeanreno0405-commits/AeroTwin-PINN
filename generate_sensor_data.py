@@ -54,3 +54,4 @@ print(data.head())
 print("--------------------------------")
 print("Total sensor readings:", len(data))
 print("Dataset saved to data/sensor_data.csv")
+
