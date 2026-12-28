@@ -1,17 +1,13 @@
-# Python virtual environment
-.venv/
-venv/
+@"
 
-# Python cache files
-__pycache__/
+# Temporary files
+*.log
+*.tmp
+
+# Python environment
+.env
+
+# IDE and system files
+.idea/
+"@ | Add-Content .gitignore
 *.pyc
-
-# VS Code settings
-.vscode/
-
-# Jupyter temporary files
-.ipynb_checkpoints/
-
-# Operating system files
-.DS_Store
-Thumbs.db
