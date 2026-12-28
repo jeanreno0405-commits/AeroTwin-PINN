@@ -1,13 +1,13 @@
 import torch
-import torch.nn as nn
 import torch.optim as optim
+from pathlib import Path
 
 from model import HeatPINN
 
-# Use CPU for training
+# Device configuration
 device = torch.device("cpu")
 
-# Create the model
+# Create model
 model = HeatPINN().to(device)
 
 # Optimizer
@@ -18,24 +18,26 @@ alpha = 0.01
 
 # Training settings
 epochs = 1000
+collocation_points = 200
 
-print("Starting AeroTwin PINN Training...")
-print("-----------------------------------")
+# Checkpoint directory
+model_dir = Path("models")
+model_dir.mkdir(parents=True, exist_ok=True)
+
+print("Starting AeroTwin PINN Training")
+print("--------------------------------")
 
 for epoch in range(epochs):
 
     optimizer.zero_grad()
 
-    # 1. Generate physics collocation points
-    points = torch.rand(200, 3, device=device)
+    # 1. Physics collocation points
+    points = torch.rand(collocation_points, 3, device=device)
     points[:, 0:2] = points[:, 0:2] * 10 - 5
-
     points.requires_grad_(True)
 
-    # Predict temperature
     T = model(points)
 
-    # Calculate derivatives
     gradients = torch.autograd.grad(
         T,
         points,
@@ -61,20 +63,21 @@ for epoch in range(epochs):
         create_graph=True
     )[0][:, 1:2]
 
-    # Heat equation residual
     residual = T_t - alpha * (T_xx + T_yy)
-
     physics_loss = torch.mean(residual ** 2)
 
-    # 2. Initial temperature condition
-    initial_points = torch.rand(200, 3, device=device)
+    # 2. Initial condition
+    initial_points = torch.rand(
+        collocation_points, 3, device=device
+    )
+
     initial_points[:, 0:2] = initial_points[:, 0:2] * 10 - 5
     initial_points[:, 2] = 0
 
     actual_temperature = (
         100 + 400 * torch.exp(
-            -(initial_points[:, 0:1] ** 2 +
-              initial_points[:, 1:2] ** 2) / 5
+            -(initial_points[:, 0:1] ** 2
+              + initial_points[:, 1:2] ** 2) / 5
         )
     )
 
@@ -84,10 +87,12 @@ for epoch in range(epochs):
         (predicted_temperature - actual_temperature) ** 2
     )
 
-    # 3. Boundary temperature condition
-    boundary_points = torch.rand(200, 3, device=device)
-    boundary_points[:, 0:2] = boundary_points[:, 0:2] * 10 - 5
+    # 3. Boundary condition
+    boundary_points = torch.rand(
+        collocation_points, 3, device=device
+    )
 
+    boundary_points[:, 0:2] = boundary_points[:, 0:2] * 10 - 5
     boundary_points[:100, 0] = -5
     boundary_points[100:, 0] = 5
 
@@ -102,20 +107,34 @@ for epoch in range(epochs):
         + boundary_loss
     )
 
-    # Update model
-    total_loss.backward()
-    optimizer.step()
-
-    if (epoch + 1) % 100 == 0:
-        print(
-            f"Epoch [{epoch + 1}/{epochs}] "
-            f"Total Loss: {total_loss.item():.4f}"
+    # Numerical stability check
+    if not torch.isfinite(total_loss):
+        raise RuntimeError(
+            f"Non-finite loss detected at epoch {epoch + 1}"
         )
 
-print("-----------------------------------")
+    # Backpropagation
+    total_loss.backward()
+
+    optimizer.step()
+
+    # Progress report
+    if (epoch + 1) % 100 == 0:
+        print(
+            f"Epoch [{epoch + 1}/{epochs}] | "
+            f"Total: {total_loss.item():.6f} | "
+            f"Physics: {physics_loss.item():.6f} | "
+            f"Initial: {initial_loss.item():.6f} | "
+            f"Boundary: {boundary_loss.item():.6f}"
+        )
+
+print("--------------------------------")
 print("Training completed!")
 
-# Save trained model
-torch.save(model.state_dict(), "models/aerotwin_pinn.pth")
+# Save new architecture checkpoint separately
+checkpoint_path = model_dir / "aerotwin_pinn_v2.pth"
 
-print("Model saved successfully!")
+torch.save(model.state_dict(), checkpoint_path)
+
+print(f"New model saved to: {checkpoint_path}")
+print("AeroTwin training finished successfully!")

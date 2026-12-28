@@ -1,4 +1,4 @@
-import torch
+﻿import torch
 import torch.nn as nn
 
 
@@ -8,36 +8,31 @@ class HeatPINN(nn.Module):
         super(HeatPINN, self).__init__()
 
         self.network = nn.Sequential(
-            nn.Linear(3, 32),
+            nn.Linear(3, 64),
             nn.Tanh(),
 
-            nn.Linear(32, 32),
+            nn.Linear(64, 64),
             nn.Tanh(),
 
-            nn.Linear(32, 32),
+            nn.Linear(64, 64),
             nn.Tanh(),
 
-            nn.Linear(32, 1)
+            nn.Linear(64, 64),
+            nn.Tanh(),
+
+            nn.Linear(64, 64),
+            nn.Tanh(),
+
+            nn.Linear(64, 1)
         )
+
+        self.initialize_weights()
+
+    def initialize_weights(self):
+        for layer in self.network:
+            if isinstance(layer, nn.Linear):
+                nn.init.xavier_uniform_(layer.weight)
+                nn.init.zeros_(layer.bias)
 
     def forward(self, x):
         return self.network(x)
-
-
-# Create the PINN model
-model = HeatPINN()
-
-# Test input: x, y, and time
-sample_input = torch.tensor(
-    [[1.0, 2.0, 0.5]],
-    dtype=torch.float32
-)
-
-# Predict temperature
-predicted_temperature = model(sample_input)
-
-print("AeroTwin PINN Model")
-print("-------------------")
-print("Input:", sample_input)
-print("Predicted Temperature:", predicted_temperature)
-print("Model created successfully!")
