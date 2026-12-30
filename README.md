@@ -1,93 +1,16 @@
-# AeroTwin – Physics-Informed Neural Networks
+# React + Vite
 
-## Project Overview
-AeroTwin is an AI/ML project that demonstrates Physics-Informed Neural Networks (PINNs) for modelling heat transfer and estimating thermal properties in a simplified turbine-blade scenario.
+This template provides a minimal setup to get React working in Vite with HMR and some ESLint rules.
 
-The project combines deep learning, mathematical physics, and sensor data to explore temperature prediction.
+Currently, two official plugins are available:
 
-## Objectives
-- Develop a neural network using PyTorch.
-- Implement the two-dimensional heat equation.
-- Calculate physics-based loss using automatic differentiation.
-- Train a PINN model.
-- Generate simulated temperature sensor data.
-- Estimate thermal diffusivity using an inverse problem.
-- Visualize temperature predictions.
+- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Oxc](https://oxc.rs)
+- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/)
 
-## Technologies Used
-- Python
-- PyTorch
-- DeepXDE
-- NumPy
-- Pandas
-- Matplotlib
-- SciPy
-- Scikit-learn
+## React Compiler
 
-## Project Structure
-```text
-AeroTwin/
-├── data/
-│   └── sensor_data.csv
-├── models/
-│   └── aerotwin_pinn.pth
-├── src/
-│   ├── data/
-│   │   └── generate_sensor_data.py
-│   ├── pinn/
-│   │   ├── model.py
-│   │   ├── physics_loss.py
-│   │   ├── train.py
-│   │   ├── evaluate.py
-│   │   ├── inverse_problem.py
-│   │   └── predict_visualization.py
-│   └── visualization/
-│       └── temperature_comparison.py
-├── results/
-├── notebooks/
-├── docs/
-├── requirements.txt
-└── README.md
-```
+The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
 
-## Methodology
-1. Create a PyTorch neural network.
-2. Implement the heat equation.
-3. Calculate physics-based loss.
-4. Train the model using collocation points and initial and boundary conditions.
-5. Generate synthetic temperature sensor measurements.
-6. Estimate thermal diffusivity through an inverse problem.
-7. Evaluate and visualize the results.
+## Expanding the ESLint configuration
 
-## Evaluation Metrics
-- Mean Absolute Error (MAE)
-- Mean Squared Error (MSE)
-- R² Score
-
-## Installation
-
-Clone the repository:
-
-```bash
-git clone YOUR_GITHUB_REPOSITORY_URL
-```
-
-Install dependencies:
-
-```bash
-python -m pip install -r requirements.txt
-```
-
-Run the training:
-
-```bash
-python src/pinn/train.py
-```
-
-## Project Limitations
-This is an educational prototype using synthetic sensor measurements and simplified heat-transfer assumptions. It has not been validated against experimental turbine data.
-
-## Author
-Jean Reno R
-
-B.Tech Information Technology
+If you are developing a production application, we recommend using TypeScript with type-aware lint rules enabled. Check out the [TS template](https://github.com/vitejs/vite/tree/main/packages/create-vite/template-react-ts) for information on how to integrate TypeScript and [`typescript-eslint`](https://typescript-eslint.io) in your project.
