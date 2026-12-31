@@ -1,25 +1,26 @@
 import torch
-from model import HeatPINN
 
 
-def calculate_physics_loss(model, points):
+def calculate_physics_loss(model, points, alpha=0.01):
 
-    # Predict temperature
-    T = model(points)
+    points = points.clone().detach().requires_grad_(True)
 
-    # Calculate first derivatives
+    temperature = model(points)
+
     gradients = torch.autograd.grad(
-        T,
-        points,
-        grad_outputs=torch.ones_like(T),
+        outputs=temperature,
+        inputs=points,
+        grad_outputs=torch.ones_like(temperature),
         create_graph=True
     )[0]
 
+    # First derivatives
     T_x = gradients[:, 0:1]
     T_y = gradients[:, 1:2]
-    T_t = gradients[:, 2:3]
+    T_z = gradients[:, 2:3]
+    T_t = gradients[:, 3:4]
 
-    # Calculate second derivatives
+    # Second derivatives
     T_xx = torch.autograd.grad(
         T_x,
         points,
@@ -34,28 +35,14 @@ def calculate_physics_loss(model, points):
         create_graph=True
     )[0][:, 1:2]
 
-    # Thermal diffusivity
-    alpha = 0.01
+    T_zz = torch.autograd.grad(
+        T_z,
+        points,
+        grad_outputs=torch.ones_like(T_z),
+        create_graph=True
+    )[0][:, 2:3]
 
-    # Heat equation residual
-    residual = T_t - alpha * (T_xx + T_yy)
+    # Original-coordinate 3D heat equation
+    residual = T_t - alpha * (T_xx + T_yy + T_zz)
 
-    # Physics loss
-    physics_loss = torch.mean(residual ** 2)
-
-    return physics_loss
-
-
-# Create model
-model = HeatPINN()
-
-# Generate sample coordinates
-points = torch.rand(100, 3, requires_grad=True)
-
-# Calculate physics loss
-loss = calculate_physics_loss(model, points)
-
-print("AeroTwin Physics Loss")
-print("---------------------")
-print("Physics Loss:", loss.item())
-print("Physics loss calculated successfully!")
+    return torch.mean((residual / 400.0) ** 2)
